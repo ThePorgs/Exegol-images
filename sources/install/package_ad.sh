@@ -1423,7 +1423,6 @@ function install_relayking() {
     # CODE-CHECK-WHITELIST=add-aliases
     colorecho "Installing RelayKing-Depth"
     pipx install --system-site-packages git+https://github.com/depthsecurity/RelayKing-Depth
-    add-aliases relayking
     add-history relayking
     add-test-command "relayking --help"
     local version
