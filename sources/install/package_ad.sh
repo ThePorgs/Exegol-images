@@ -1419,6 +1419,17 @@ function install_relayinformer() {
     add-test-command "bash -c 'source /opt/.exegol_command_not_found.sh && exegol_missing_command_hint LdapRelayScan.py' 2>&1 | grep -q relayinformer"
 }
 
+function install_relayking() {
+    # CODE-CHECK-WHITELIST=add-aliases
+    colorecho "Installing RelayKing-Depth"
+    pipx install --system-site-packages git+https://github.com/depthsecurity/RelayKing-Depth
+    add-history relayking
+    add-test-command "relayking --help"
+    local version
+    version="$(pipx_version relayking)"
+    add-to-list "RelayKing-Depth,${version},https://github.com/depthsecurity/RelayKing-Depth,Identify relay targets."
+}
+
 function install_wsuks() {
     # CODE-CHECK-WHITELIST=add-aliases
     colorecho "Installing wsuks"
