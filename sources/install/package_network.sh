@@ -249,7 +249,18 @@ function install_eaphammer() {
     cd /opt/tools/eaphammer || exit
     fapt apache2 dnsmasq libssl-dev libnfnetlink-dev libnl-3-dev libnl-genl-3-dev libcurl4-openssl-dev zlib1g-dev libpcap-dev
     python3 -m venv --system-site-packages ./venv
+    # Build hostapd-eaphammer shared lib (libhostapd-eaphammer.so), normally done by kali-setup
+    cd /opt/tools/eaphammer/local/hostapd-eaphammer/hostapd || exit
+    cp defconfig .config
+    make -j"$(nproc)" hostapd-eaphammer_lib
+    cd /opt/tools/eaphammer || exit
+    # Upstream compiles OpenSSL 1.1.1a only to use its CLI for dhparam, system openssl is enough
+    mkdir -p local/openssl/local/bin
+    ln -sf "$(which openssl)" local/openssl/local/bin/openssl
+    openssl dhparam -out certs/dh 2048
     source ./venv/bin/activate
+    # FIXME: pyOpenSSL 26.3.0 removed crypto.X509Req, still used by cert_wizard/cert_utils.py
+    sed -i 's/^pyOpenSSL$/pyOpenSSL<26.3.0/' pip.req
     pip3 install -r pip.req
     deactivate
     add-aliases eaphammer
