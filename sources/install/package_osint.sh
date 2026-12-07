@@ -156,6 +156,19 @@ function install_pwnedornot() {
     add-to-list "pwnedornot,${version},https://github.com/thewhiteh4t/pwnedOrNot,Look up passwords leaked for a compromised email address."
 }
 
+function install_leaker() {
+    # CODE-CHECK-WHITELIST=add-aliases
+    colorecho "Installing leaker"
+    asdf set golang 1.26.1
+    go install -trimpath -ldflags="-s -w" -v github.com/vflame6/leaker@latest
+    asdf reshim golang
+    add-history leaker
+    add-test-command "leaker --help"
+    local version
+    version="$(go_version leaker)"
+    add-to-list "leaker,${version},https://github.com/vflame6/leaker,Passive credential leak enumeration across multiple leak databases by email or username or domain or keyword or phone."
+}
+
 function install_phoneinfoga() {
     # CODE-CHECK-WHITELIST=add-aliases
     colorecho "Installing phoneinfoga"
@@ -643,6 +656,7 @@ function package_osint() {
     install_theharvester            # Gather emails, subdomains, hosts, employee names, open ports and banners
     install_h8mail                  # Email OSINT & Password breach hunting tool
     install_pwnedornot              # OSINT Tool for Finding Passwords of Compromised Email Addresses
+    install_leaker                  # Passive credential leak enumeration across multiple leak databases
     install_ghunt                   # Investigate Google Accounts with emails
     install_phoneinfoga             # Advanced information gathering & OSINT framework for phone numbers
     install_maigret                 # Search pseudos and information about users on many platforms
