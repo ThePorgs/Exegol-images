@@ -1,0 +1,2 @@
+relayking.py -u "$USER" -p "$PASSWORD" -d "$DOMAIN" --dc-ip "$DC_IP" -vv --audit --protocols smb,ldap,ldaps,mssql,http,https --threads 10 -o plaintext,json --output-file relayking-scan --proto-portscan --ntlmv1 --gen-relay-list relaytargets.txt
+relayking.py --null-auth -vv --protocols smb,ldap,http -o plaintext,json --output-file relayking-scan-unauth "$TARGET/24"
