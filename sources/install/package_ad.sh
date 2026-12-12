@@ -1422,11 +1422,16 @@ function install_relayinformer() {
 function install_relayking() {
     # CODE-CHECK-WHITELIST=add-aliases
     colorecho "Installing RelayKing-Depth"
-    pipx install --system-site-packages git+https://github.com/depthsecurity/RelayKing-Depth
+    git -C /opt/tools/ clone --depth 1 https://github.com/depthsecurity/RelayKing-Depth
+    cd RelayKing-Depth/ || exit
+    python3 -m venv --system-site-packages ./venv
+    source ./venv/bin/activate
+    pip3 install -r requirements.txt
+    deactivate
     add-history relayking
     add-test-command "relayking --help"
     local version
-    version="$(pipx_version relayking)"
+    version="$(git_version /opt/tools/relayking)"
     add-to-list "RelayKing-Depth,${version},https://github.com/depthsecurity/RelayKing-Depth,Identify relay targets."
 }
 
