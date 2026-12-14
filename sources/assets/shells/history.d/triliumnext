@@ -1,1 +1,4 @@
+triliumnext-backup
+triliumnext-restore /workspace/trilium-backup.db
+triliumnext-stop
 triliumnext-start

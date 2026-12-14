@@ -110,18 +110,30 @@ function install_searchsploit() {
 
 function install_triliumnext() {
     colorecho "Installing TriliumNext"
-    # TODO : switch to https://github.com/TriliumNext/Trilium
-    fapt libpng16-16t64 libpng-dev pkg-config autoconf libtool build-essential nasm libx11-dev libxkbfile-dev
-    # Pin v0.93.0: upstream moved to TriliumNext/Trilium (Nx/pnpm). Rewrite install before dropping the pin.
-    # https://github.com/TriliumNext/Notes/discussions/1891
-    local temp_fix_limit="2027-03-21"
-    if check_temp_fix_expiry "$temp_fix_limit"; then
-      git -C /opt/tools/ clone --branch v0.93.0 --depth 1 https://github.com/triliumnext/notes.git triliumnext
+    local arch tag url version
+    if [[ $(uname -m) = 'x86_64' ]]
+    then
+        arch="x64"
+    elif [[ $(uname -m) = 'aarch64' ]]
+    then
+        arch="arm64"
+    else
+        criticalecho-noexit "This installation function doesn't support architecture $(uname -m)" && return
     fi
-    #git -C /opt/tools/ clone --depth 1 https://github.com/triliumnext/notes.git triliumnext
-    cd /opt/tools/triliumnext || exit
-    # TriliumNext dependencies require Node >= 20; enforce a stable LTS for CI reproducibility.
-    zsh -c "source ~/.zshrc && nvm install --lts=jod && nvm use --lts=jod && npm ci --no-audit --fund=false"
+    # Upstream is now the TriliumNext/Trilium pnpm monorepo (Node 24), too heavy to build here.
+    # Each release ships a self-contained server archive (bundled Node.js + prebuilt better-sqlite3).
+    # The redirect of /releases/latest is used instead of the GitHub API, which is rate limited in CI.
+    url=$(curl --location --silent --output /dev/null --write-out "%{url_effective}" https://github.com/TriliumNext/Trilium/releases/latest)
+    tag=${url##*/}
+    if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+    then
+        criticalecho "Could not resolve the latest TriliumNext release (got '${tag}')"
+    fi
+    mkdir -p /opt/tools/triliumnext
+    wget "https://github.com/TriliumNext/Trilium/releases/download/${tag}/TriliumNotes-Server-${tag}-linux-${arch}.tar.xz" -O /tmp/triliumnext.tar.xz
+    # the archive contains a single top directory named after the version, which is dropped
+    tar -xf /tmp/triliumnext.tar.xz -C /opt/tools/triliumnext --strip-components=1
+    rm -f /tmp/triliumnext.tar.xz
     mkdir /opt/tools/triliumnext/data
     # config.ini contains the exposition port and host
     cp -v /root/sources/assets/triliumnext/config.ini /opt/tools/triliumnext/data/config.ini
@@ -133,9 +145,8 @@ function install_triliumnext() {
     add-aliases triliumnext
     add-history triliumnext
     add-test-command "triliumnext-test"
-    local version
-    version="$(git_version /opt/tools/triliumnext)"
-    add-to-list "TriliumNext,${version},https://github.com/TriliumNext/Notes,Personal knowledge management system (successor to Trilium)."
+    version="$(normalize_version "$tag")"
+    add-to-list "TriliumNext,${version},https://github.com/TriliumNext/Trilium,Personal knowledge management system (successor to Trilium)."
 }
 
 function install_ngrok() {
