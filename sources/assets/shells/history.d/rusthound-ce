@@ -1,0 +1,2 @@
+rusthound-ce -d "$DOMAIN" -u "$USER"@"$DOMAIN" -p "$PASSWORD" --zip
+rusthound-ce -d "$DOMAIN" -u "$USER"@"$DOMAIN" -p "$PASSWORD" --zip --transport adws
