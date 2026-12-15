@@ -24,9 +24,20 @@ function kill_app() {
   pkill -SIGINT -f "/opt/tools/triliumnext/node/bin/node" 2>/dev/null
 }
 
-# Function to start the application
+# Function to start the application, an optional host overrides the one of config.ini for this run (e.g. 0.0.0.0)
 function start_app() {
   get_config_values
+  if [[ -n "$1" ]]; then
+    # Allowed: loopback, 0.0.0.0, or the IPv4 address of an interface whose state is UP
+    local -aU allowed_hosts=(localhost 127.0.0.1 0.0.0.0 ${=$(ip -4 -br addr show 2>/dev/null | awk '$2 == "UP" || $2 == "UNKNOWN" {for (i = 3; i <= NF; i++) {split($i, a, "/"); print a[1]}}')})
+    if [[ ! " ${allowed_hosts[*]} " == *" $1 "* ]]; then
+      echo "Invalid host: $1 (allowed: ${(j:, :)allowed_hosts})"
+      exit 1
+    fi
+    # Environment variables have priority over config.ini in Trilium
+    export TRILIUM_NETWORK_HOST="$1"
+    HOST="$1"
+  fi
   local log_file="/tmp/triliumnext.nohup.out"
   # Same command as trilium.sh, with an absolute path to the bundled Node.js (used to find the process again).
   # setsid is used instead of nohup: Node.js resets the SIGHUP handler, so nohup does not keep it alive after the terminal is closed.
@@ -36,7 +47,7 @@ function start_app() {
 
   # timeout variables
   TIMEOUT=100  # Timeout in seconds
-  INTERVAL=5  # Time between check in seconds
+  INTERVAL=5   # Time between check in seconds
   TIME_ELAPSED=0
 
   # Check if app start until timeout
@@ -158,7 +169,10 @@ function backup_app() {
     exit 1
   fi
 
-  local name="exegol-$(date +%Y%m%d%H%M%S)"
+  # Trilium only keeps letters, digits, "-" and "_" in a backup name
+  local host_name
+  host_name=$(hostname)
+  local name="${host_name//[^a-zA-Z0-9_-]/}-$(date +%Y-%m-%d_%H%M%S)"
   local http_code
   http_code=$(curl --silent --output /dev/null --write-out "%{http_code}" --request PUT --header "Authorization: $token" "$api/backup/$name")
   # the API token created for this backup is not needed anymore
@@ -175,7 +189,7 @@ function backup_app() {
     exit 1
   fi
   local ext="${files[1]##*.}"
-  local dest="$dest_dir/trilium-backup-$(date +%Y-%m-%d_%H%M%S).$ext"
+  local dest="$dest_dir/trilium-backup-$name.$ext"
   mkdir -p "$dest_dir"
   cp "${files[1]}" "$dest"
   chmod 600 "$dest"
@@ -218,7 +232,7 @@ function restore_app() {
 if [[ "$1" == "test" ]]; then
   test_app
 elif [[ "$1" == "start" ]]; then
-  start_app
+  start_app "$2"
 elif [[ "$1" == "stop" ]]; then
   stop_app
 elif [[ "$1" == "configure" ]]; then
@@ -228,6 +242,6 @@ elif [[ "$1" == "backup" ]]; then
 elif [[ "$1" == "restore" ]]; then
   restore_app "$2"
 else
-  echo "Usage: $0 [test|start|stop|configure|backup [dest_dir]|restore <backup.db>]"
+  echo "Usage: $0 [test|start [host]|stop|configure|backup [dest_dir]|restore <backup.db>]"
   exit 1
 fi
