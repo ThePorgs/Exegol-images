@@ -1,1 +1,5 @@
-triliumnext-start
+triliumnext-backup
+triliumnext-restore /workspace/trilium-backup.db
+triliumnext-stop
+triliumnext-start 0.0.0.0
+triliumnext-start localhost
