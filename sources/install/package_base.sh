@@ -430,6 +430,32 @@ function install_java24() {
     add-test-command "java24 --version"
 }
 
+function install_java25() {
+    # CODE-CHECK-WHITELIST=add-history,add-aliases,add-to-list
+    # Required by Ghidra 12.2+ (application.java.min=25). Keep default java on 17.
+    colorecho "Installing java 25"
+    if [[ $(uname -m) = 'x86_64' ]]
+    then
+        wget -O /tmp/openjdk25-jdk.tar.gz "https://download.java.net/java/GA/jdk25/bd75d5f9689641da8e1daabeccb5528b/36/GPL/openjdk-25_linux-x64_bin.tar.gz"
+    elif [[ $(uname -m) = 'aarch64' ]]
+    then
+        wget -O /tmp/openjdk25-jdk.tar.gz "https://download.java.net/java/GA/jdk25/bd75d5f9689641da8e1daabeccb5528b/36/GPL/openjdk-25_linux-aarch64_bin.tar.gz"
+    else
+        criticalecho-noexit "This installation function doesn't support architecture $(uname -m)" && return
+    fi
+    tar -xzf /tmp/openjdk25-jdk.tar.gz --directory /tmp
+    rm /tmp/openjdk25-jdk.tar.gz
+    mkdir -p "/usr/lib/jvm"
+    mv /tmp/jdk-25* /usr/lib/jvm/java-25-openjdk
+    for x in /usr/lib/jvm/java-25-openjdk/bin/*; do
+      BIN_NAME=$(echo "$x" | rev | cut -d '/' -f1 | rev)
+      update-alternatives --install "/usr/bin/$BIN_NAME" "$BIN_NAME" "$x" 25;
+    done
+    ln -s -v /usr/lib/jvm/java-25-openjdk/bin/java /usr/bin/java25
+    add-test-command "/usr/lib/jvm/java-25-openjdk/bin/java --version"
+    add-test-command "java25 --version"
+}
+
 function add_debian_repository_components() {
     # add non-free non-free-firmware contrib repository
     # adding at the end of the line start with Components of the repository to add
@@ -642,11 +668,13 @@ function package_base() {
     install_rust_cargo
     install_rvm                                         # Ruby Version Manager
 
-    # java11 / java17 / java21, with java17 as default
+    # java11 / java17 / java21 / java25, with java17 as default
+    # java11: neo4j / legacy aliases; java21: Burp; java25: Ghidra 12.2+
     install_java11
     install_java17
     install_java21
     #install_java24  # Ready to be install when needed as replacement of java21 ?
+    install_java25
     update-alternatives --set java /usr/lib/jvm/java-17-openjdk/bin/java    # Set the default openjdk version to 17
     find /usr/lib/jvm -name 'src.zip' -delete                               # Remove leftover JDK source archives
 
