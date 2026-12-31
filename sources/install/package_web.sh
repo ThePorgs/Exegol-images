@@ -1124,14 +1124,10 @@ function install_caido() {
     wget "$caido_deb" -O "/opt/tools/caido/$caido_file_name"
     dpkg -i /opt/tools/caido/"$caido_file_name"
 
-    # CLI
-    caido_cli=$(echo "$caido_json" | grep -o '"link":"[^"]*"' | cut -d'"' -f4 | grep "caido-cli-v.*-linux-${arch}\.tar\.gz$")
-    local caido_file_name_cli
-    caido_file_name_cli=$(basename "$caido_cli")
-    wget "$caido_cli" -O "/opt/tools/caido/$caido_file_name_cli"
-    tar -xvzf "/opt/tools/caido/$caido_file_name_cli" -C /opt/tools/bin/
+    # CLI: the desktop package ships the same binary as the standalone caido-cli release archive
+    ln -s /opt/Caido/resources/bin/caido-cli /opt/tools/bin/caido-cli
 
-    rm /opt/tools/caido/"$caido_file_name" "/opt/tools/caido/$caido_file_name_cli"
+    rm /opt/tools/caido/"$caido_file_name"
 
     add-history caido
     add-test-gui-command "caido --no-sandbox"
