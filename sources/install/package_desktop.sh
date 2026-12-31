@@ -33,7 +33,7 @@ function install_xfce() {
     cd /tmp
     tar -xvf ./Prof_XFCE_2_1.tar.gz
     mv 'Prof--XFCE- 2.1' Prof_XFCE_2_1
-    cp -r ./Prof_XFCE_2_1 /root/.themes/
+    cp -R ./Prof_XFCE_2_1 /root/.themes/
     rm -rf /tmp/Prof*
 
     # Dock
@@ -48,17 +48,17 @@ function install_xfce() {
     mv -v /tmp/share/xfce4/panel/plugins/docklike.desktop /usr/share/xfce4/panel/plugins
 
     # Locale
-    cp -rv /tmp/share/locale/* /usr/share/locale
+    cp -Rv /tmp/share/locale/* /usr/share/locale
     # Must leave before wiping /tmp: a deleted cwd breaks later pipx/pyenv.
     cd /tmp || exit
     rm -rf /tmp/*
 
     # Wallpapers
     # TODO : enable custom config in my-resources
-    cp -rv /root/sources/assets/desktop/wallpapers /usr/share/backgrounds/exegol
+    cp -Rv /root/sources/assets/desktop/wallpapers /usr/share/backgrounds/exegol
 
     # Favicon
-    cp -rv /root/sources/assets/desktop/exegol_logo.png /usr/share/novnc/app/images/icons/
+    cp -Rv /root/sources/assets/desktop/exegol_logo.png /usr/share/novnc/app/images/icons/
     sed -i "/novnc-.*.png/d" /usr/share/novnc/vnc.html
     sed -i "s#novnc-icon.svg#exegol_logo.png#" /usr/share/novnc/vnc.html
     sed -i "s#svg+xml#png#" /usr/share/novnc/vnc.html

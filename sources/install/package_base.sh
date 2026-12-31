@@ -66,7 +66,7 @@ function deploy_exegol() {
     # mkdir -p /opt/packages
     # chown -Rv _apt:root /opt/packages
     rm -rf /.exegol || true
-    cp -r /root/sources/assets/exegol /.exegol
+    cp -R /root/sources/assets/exegol /.exegol
     cp -v /root/sources/assets/shells/history.d/_init ~/.zsh_history
     cp -v /root/sources/assets/shells/aliases.d/_init /opt/.exegol_aliases
     # Moving supported custom configurations in /opt
@@ -262,7 +262,7 @@ function install_neovim() {
     chmod u+x nvim.appimage
     ./nvim.appimage --appimage-extract
     mkdir /opt/tools/nvim
-    cp -rv squashfs-root/usr/* /opt/tools/nvim
+    cp -Rv squashfs-root/usr/* /opt/tools/nvim
     rm -rf squashfs-root nvim.appimage
     ln -v -s /opt/tools/nvim/bin/nvim /opt/tools/bin/nvim
     add-test-command "nvim --version"
@@ -296,10 +296,10 @@ function install_gf() {
       echo '# Enable gf autocompletion'
       cat "$(sh -c "go env GOPATH")"/pkg/mod/github.com/tomnomnom/gf@*/gf-completion.zsh
     } >> ~/.zshrc
-    cp -r "$(sh -c "go env GOPATH")"/pkg/mod/github.com/tomnomnom/gf@*/examples ~/.gf
+    cp -R "$(sh -c "go env GOPATH")"/pkg/mod/github.com/tomnomnom/gf@*/examples ~/.gf
     # Add patterns from 1ndianl33t
     git -C /opt/tools/ clone --depth 1 https://github.com/1ndianl33t/Gf-Patterns
-    cp -r /opt/tools/Gf-Patterns/*.json ~/.gf
+    cp -R /opt/tools/Gf-Patterns/*.json ~/.gf
     # Remove repo to save space
     rm -r /opt/tools/Gf-Patterns
     add-history gf

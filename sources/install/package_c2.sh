@@ -49,7 +49,7 @@ function install_metasploit() {
 
     # msfdb setup
     fapt postgresql
-    cp -r /root/.bundle /var/lib/postgresql
+    cp -R /root/.bundle /var/lib/postgresql
     chown -R postgres:postgres /var/lib/postgresql/.bundle
     chmod -R o+rx /opt/tools/metasploit-framework/
     chmod 444 /opt/tools/metasploit-framework/.git/index # fatal: .git/index: index file open failed: Permission denied
@@ -57,7 +57,7 @@ function install_metasploit() {
     mkdir -p /opt/tools/metasploit-framework/tmp
     chown postgres:postgres /opt/tools/metasploit-framework/tmp
     sudo -u postgres sh -c "git config --global --add safe.directory /opt/tools/metasploit-framework && /usr/local/rvm/gems/ruby-3.3.8@metasploit-framework/wrappers/bundle exec /opt/tools/metasploit-framework/msfdb init"
-    cp -r /var/lib/postgresql/.msf4 /root
+    cp -R /var/lib/postgresql/.msf4 /root
 
     # Install the PEASS Ruby MSF module (https://github.com/peass-ng/PEASS-ng/tree/master/metasploit)
     wget https://raw.githubusercontent.com/peass-ng/PEASS-ng/master/metasploit/peass.rb -O /opt/tools/metasploit-framework/modules/post/multi/gather/peass.rb
@@ -131,7 +131,7 @@ function install_empire() {
     # TODO : use mysql instead, need to configure that
     sed -i 's/use: mysql/use: sqlite/g' empire/server/config.yaml
     sed -i 's/password: password123/password: exegol4thewin/g' empire/server/config.yaml
-    cp -r -v ./empire/server/data/Invoke-Obfuscation /opt/tools/powershell/7/Modules/
+    cp -R -v ./empire/server/data/Invoke-Obfuscation /opt/tools/powershell/7/Modules/
     add-aliases empire
     add-history empire
     add-test-command "ps-empire server --help"

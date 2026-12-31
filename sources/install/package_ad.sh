@@ -243,7 +243,7 @@ function install_bloodhound-ce() {
     yarn install
     yarn build
     mkdir -p ./cmd/api/src/api/static/assets
-    cp -r ./cmd/ui/dist/. ./cmd/api/src/api/static/assets
+    cp -R ./cmd/ui/dist/. ./cmd/api/src/api/static/assets
 
     # Build the API
     asdf set golang 1.26.1
