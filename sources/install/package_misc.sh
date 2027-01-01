@@ -326,6 +326,17 @@ function install_vnc-decrypt() {
     add-to-list "vnc-decrypt,,,Decrypts VNC passwords from config files using the UltraVNC default key or a custom DES key."
 }
 
+function install_pyclishot() {
+    # CODE-CHECK-WHITELIST=add-aliases
+    colorecho "Installing pyclishot"
+    pipx install --system-site-packages git+https://github.com/mpgn/pyclishot
+    add-history pyclishot
+    add-test-command "pyclishot -h"
+    local version
+    version="$(pipx_version pyclishot)"
+    add-to-list "pyclishot,${version},https://github.com/mpgn/pyclishot,Clean screenshots of real terminal output in one command."
+}
+
 # Package dedicated to offensive miscellaneous tools
 function package_misc() {
     set_env
@@ -353,6 +364,7 @@ function package_misc() {
     install_dtrx            # Intelligent archive extractor
     install_nfsshell        # NFS share interaction tool
     install_vnc-decrypt
+    install_pyclishot
     post_install
     end_time=$(date +%s)
     local elapsed_time=$((end_time - start_time))
