@@ -327,10 +327,9 @@ function install_vnc-decrypt() {
 }
 
 function install_pyclishot() {
-    # CODE-CHECK-WHITELIST=add-aliases
+    # CODE-CHECK-WHITELIST=add-aliases, add-history
     colorecho "Installing pyclishot"
     pipx install --system-site-packages git+https://github.com/mpgn/pyclishot
-    add-history pyclishot
     add-test-command "pyclishot -h"
     local version
     version="$(pipx_version pyclishot)"
