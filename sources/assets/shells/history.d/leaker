@@ -1,0 +1,5 @@
+leaker sources
+leaker domain "$DOMAIN"
+leaker domain "$DOMAIN" -s proxynova,hudsonrock --stats
+leaker email "$USER@$DOMAIN" -v
+leaker username "$USER" -j -o leaker_"$USER".jsonl
