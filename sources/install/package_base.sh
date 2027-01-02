@@ -66,7 +66,7 @@ function deploy_exegol() {
     # mkdir -p /opt/packages
     # chown -Rv _apt:root /opt/packages
     rm -rf /.exegol || true
-    cp -r /root/sources/assets/exegol /.exegol
+    cp -R /root/sources/assets/exegol /.exegol
     cp -v /root/sources/assets/shells/history.d/_init ~/.zsh_history
     cp -v /root/sources/assets/shells/aliases.d/_init /opt/.exegol_aliases
     # Moving supported custom configurations in /opt
@@ -262,7 +262,7 @@ function install_neovim() {
     chmod u+x nvim.appimage
     ./nvim.appimage --appimage-extract
     mkdir /opt/tools/nvim
-    cp -rv squashfs-root/usr/* /opt/tools/nvim
+    cp -Rv squashfs-root/usr/* /opt/tools/nvim
     rm -rf squashfs-root nvim.appimage
     ln -v -s /opt/tools/nvim/bin/nvim /opt/tools/bin/nvim
     add-test-command "nvim --version"
@@ -296,10 +296,10 @@ function install_gf() {
       echo '# Enable gf autocompletion'
       cat "$(sh -c "go env GOPATH")"/pkg/mod/github.com/tomnomnom/gf@*/gf-completion.zsh
     } >> ~/.zshrc
-    cp -r "$(sh -c "go env GOPATH")"/pkg/mod/github.com/tomnomnom/gf@*/examples ~/.gf
+    cp -R "$(sh -c "go env GOPATH")"/pkg/mod/github.com/tomnomnom/gf@*/examples ~/.gf
     # Add patterns from 1ndianl33t
     git -C /opt/tools/ clone --depth 1 https://github.com/1ndianl33t/Gf-Patterns
-    cp -r /opt/tools/Gf-Patterns/*.json ~/.gf
+    cp -R /opt/tools/Gf-Patterns/*.json ~/.gf
     # Remove repo to save space
     rm -r /opt/tools/Gf-Patterns
     add-history gf
@@ -428,6 +428,32 @@ function install_java24() {
     ln -s -v /usr/lib/jvm/java-24-openjdk/bin/java /usr/bin/java24
     add-test-command "/usr/lib/jvm/java-24-openjdk/bin/java --version"
     add-test-command "java24 --version"
+}
+
+function install_java25() {
+    # CODE-CHECK-WHITELIST=add-history,add-aliases,add-to-list
+    # Required by Ghidra 12.2+ (application.java.min=25). Keep default java on 17.
+    colorecho "Installing java 25"
+    if [[ $(uname -m) = 'x86_64' ]]
+    then
+        wget -O /tmp/openjdk25-jdk.tar.gz "https://download.java.net/java/GA/jdk25/bd75d5f9689641da8e1daabeccb5528b/36/GPL/openjdk-25_linux-x64_bin.tar.gz"
+    elif [[ $(uname -m) = 'aarch64' ]]
+    then
+        wget -O /tmp/openjdk25-jdk.tar.gz "https://download.java.net/java/GA/jdk25/bd75d5f9689641da8e1daabeccb5528b/36/GPL/openjdk-25_linux-aarch64_bin.tar.gz"
+    else
+        criticalecho-noexit "This installation function doesn't support architecture $(uname -m)" && return
+    fi
+    tar -xzf /tmp/openjdk25-jdk.tar.gz --directory /tmp
+    rm /tmp/openjdk25-jdk.tar.gz
+    mkdir -p "/usr/lib/jvm"
+    mv /tmp/jdk-25* /usr/lib/jvm/java-25-openjdk
+    for x in /usr/lib/jvm/java-25-openjdk/bin/*; do
+      BIN_NAME=$(echo "$x" | rev | cut -d '/' -f1 | rev)
+      update-alternatives --install "/usr/bin/$BIN_NAME" "$BIN_NAME" "$x" 25;
+    done
+    ln -s -v /usr/lib/jvm/java-25-openjdk/bin/java /usr/bin/java25
+    add-test-command "/usr/lib/jvm/java-25-openjdk/bin/java --version"
+    add-test-command "java25 --version"
 }
 
 function add_debian_repository_components() {
@@ -642,11 +668,13 @@ function package_base() {
     install_rust_cargo
     install_rvm                                         # Ruby Version Manager
 
-    # java11 / java17 / java21, with java17 as default
+    # java11 / java17 / java21 / java25, with java17 as default
+    # java11: neo4j / legacy aliases; java21: Burp; java25: Ghidra 12.2+
     install_java11
     install_java17
     install_java21
     #install_java24  # Ready to be install when needed as replacement of java21 ?
+    install_java25
     update-alternatives --set java /usr/lib/jvm/java-17-openjdk/bin/java    # Set the default openjdk version to 17
     find /usr/lib/jvm -name 'src.zip' -delete                               # Remove leftover JDK source archives
 
