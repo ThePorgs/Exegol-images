@@ -1,1 +1,1 @@
-bettercap -iface eth0
+bettercap -iface "$INTERFACE" -caplet exegol-ui

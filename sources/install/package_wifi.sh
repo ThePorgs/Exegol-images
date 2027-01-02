@@ -52,10 +52,18 @@ function install_bettercap() {
     CGO_LDFLAGS="-fuse-ld=bfd" go install -v github.com/bettercap/bettercap/v2@latest
     asdf reshim golang
     bettercap -eval "caplets.update; q"
-    sed -i 's/set api.rest.username user/set api.rest.username bettercap/g' /usr/local/share/bettercap/caplets/http-ui.cap
-    sed -i 's/set api.rest.password pass/set api.rest.password exegol4thewin/g' /usr/local/share/bettercap/caplets/http-ui.cap
-    sed -i 's/set api.rest.username user/set api.rest.username bettercap/g' /usr/local/share/bettercap/caplets/https-ui.cap
-    sed -i 's/set api.rest.password pass/set api.rest.password exegol4thewin/g' /usr/local/share/bettercap/caplets/https-ui.cap
+    mkdir -p ~/caplets
+    cat > ~/caplets/exegol-ui.cap <<'EOF'
+set api.rest.address 127.0.0.1
+set api.rest.port 8081
+set api.rest.username bettercap
+set api.rest.password exegol4thewin
+api.rest on
+
+set ui.address 127.0.0.1
+set ui.port 8082
+ui on
+EOF
     add-history bettercap
     add-test-command "bettercap --version"
     local version
